@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Biblioteca Digital</title>
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+
+</head>
+
+<body>
+
+    <!-- ██████████ LOGIN ██████████ -->
+    <div class="page active" id="loginPage">
+        <div class="login-card">
+            <div class="login-logo">
+                <div class="ico">📚</div>
+                <div class="brand">BIBLIOTECA<br>DIGITAL</div>
+            </div>
+            <div class="login-title">Bem-vindo de volta!</div>
+            <div class="login-sub">Faça login para continuar</div>
+
+            <div class="role-toggle">
+                <button class="role-btn sel" id="roleLeitor" onclick="setRole('leitor')">👤 Leitor</button>
+                <button class="role-btn" id="roleAdmin" onclick="setRole('admin')">🔑 Administrador</button>
+            </div>
+
+            <div class="form-group">
+                <label>E-mail ou usuário</label>
+                <input type="text" id="loginEmail" placeholder="Digite seu e-mail" />
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="loginPass" placeholder="••••••••" />
+            </div>
+            <div class="form-row">
+                <label class="remember"><input type="checkbox" /> Lembrar-me</label>
+                <a href="#" class="forgot">Esqueceu a senha?</a>
+            </div>
+            <button class="btn-login" onclick="doLogin()">Entrar</button>
+            <div class="login-footer">Ainda não tem uma conta? <a href="#">Cadastre-se</a></div>
+        </div>
+    </div>
+
+    <!-- ██████████ APP ██████████ -->
+    <div class="page" id="appPage">
+
+        <!-- SIDEBAR -->
+        <aside>
+            <div class="logo">
+                <div class="ico2">📚</div>
+                <div class="brand2">BIBLIOTECA<br>DIGITAL</div>
+            </div>
+            <nav>
+                <a class="active" onclick="showPanel('catalog')"><span class="ico">🏠</span> Início</a>
+                <a><span class="ico">📖</span> Meus Empréstimos</a>
+                <a><span class="ico">🕑</span> Histórico de Leitura</a>
+                <a><span class="ico">⭐</span> Avaliações</a>
+                <a><span class="ico">➕</span> Solicitar Livro</a>
+                <a><span class="ico">📝</span> Publicar Meu Livro</a>
+                <a onclick="showPanel('favs')"><span class="ico">❤️</span> Favoritos</a>
+            </nav>
+            <div class="nav-bottom">
+                <a><span class="ico">👤</span> Perfil</a>
+                <a onclick="logout()"><span class="ico">🚪</span> Sair</a>
+            </div>
+        </aside>
+
+        <main>
+            <!-- TOPBAR -->
+            <header>
+                <div class="search-wrap">
+                    <span class="si">🔍</span>
+                    <input type="text" id="searchInput" placeholder="Buscar livros, autores, categorias…"
+                        oninput="onSearch()" />
+                </div>
+                <div class="hdr-right">
+                    <button class="bell">🔔</button>
+                    <div class="user-chip">
+                        <div class="avatar" id="avatarEl">JL</div>
+                        <div class="uinfo">
+                            <span class="uname" id="userNameEl">Olá, Juliana!</span>
+                            <span class="urole" id="userRoleEl">Leitora</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ── CATALOG PANEL ── -->
+            <div class="panel active" id="catalogPanel">
+                <div class="page-title">Explore nosso catálogo</div>
+                <div class="page-sub">Milhares de histórias esperando por você.</div>
+
+                <!-- FILTER TABS -->
+                <div class="tabs" id="tabsBar">
+                    <button class="tab active" onclick="filterCat(this,'Todos')">Todos</button>
+                    <button class="tab" onclick="filterCat(this,'Ficção')">Ficção</button>
+                    <button class="tab" onclick="filterCat(this,'Romance')">Romance</button>
+                    <button class="tab" onclick="filterCat(this,'Aventura')">Aventura</button>
+                    <button class="tab" onclick="filterCat(this,'Ciência')">Ciência</button>
+                    <button class="tab" onclick="filterCat(this,'História')">História</button>
+                    <button class="tab" onclick="filterCat(this,'Clássico')">Clássico</button>
+                    <button class="tab" onclick="filterCat(this,'Fantasia')">Fantasia</button>
+                </div>
+
+                <!-- ADMIN ADD BOOK (visible only for admin) -->
+                <div class="admin-box" id="adminBox" style="display:none">
+                    <h3>🔧 Adicionar Novo Livro ao Catálogo</h3>
+                    <div class="admin-grid">
+                        <input class="inp" id="aTitle" placeholder="Título do livro *" />
+                        <input class="inp" id="aAuthor" placeholder="Autor *" />
+                    </div>
+                    <div class="admin-grid tri">
+                        <select class="inp" id="aCat">
+                            <option value="">Categoria *</option>
+                            <option>Ficção</option>
+                            <option>Romance</option>
+                            <option>Aventura</option>
+                            <option>Ciência</option>
+                            <option>História</option>
+                            <option>Clássico</option>
+                            <option>Fantasia</option>
+                        </select>
+                        <input class="inp" id="aPages" placeholder="Páginas" type="number" />
+                        <input class="inp" id="aYear" placeholder="Ano publicação" type="number" />
+                    </div>
+                    <div class="admin-grid" style="grid-template-columns:1fr 1fr 1fr">
+                        <input class="inp" id="aRating" placeholder="Avaliação (0-5)" type="number" step="0.1"
+                            max="5" />
+                        <input class="inp" id="aRatCount" placeholder="Nº avaliações" type="number" />
+                        <select class="inp" id="aStatus">
+                            <option value="disponivel">Disponível</option>
+                            <option value="reservado">Reservado</option>
+                        </select>
+                    </div>
+                    <textarea class="inp" id="aDesc" placeholder="Resumo / Descrição do livro *" rows="3"></textarea>
+                    <br /><br />
+                    <button class="btn-add" onclick="addBook()">➕ Adicionar Livro</button>
+                </div>
+
+                <!-- ROWS will be injected here -->
+                <div id="rowsContainer"></div>
+            </div>
+
+            <!-- ── DETAIL PANEL ── -->
+            <div class="panel" id="detailPanel">
+                <span class="detail-back" onclick="showPanel('catalog')">← Voltar</span>
+                <div class="detail-grid" id="detailContent"></div>
+                <div id="detailRating"></div>
+            </div>
+
+            <!-- ── FAVORITES PANEL ── -->
+            <div class="panel" id="favsPanel">
+                <div class="page-title">❤️ Meus Favoritos</div>
+                <div class="page-sub">Livros que você curtiu.</div>
+                <div class="favs-grid" id="favsGrid"></div>
+                <div id="favsEmpty" class="empty-state" style="display:none">
+                    📚<br />Nenhum favorito ainda.<br />
+                    <p>Clique no ♡ em qualquer livro para salvar aqui.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Reserve Modal -->
+    <div class="overlay" id="reserveModal">
+        <div class="modal">
+            <h3>📋 Entrar na Lista de Espera</h3>
+            <p id="modalMsg">Este livro está reservado. Deseja entrar na lista de espera? Você será notificado quando
+                estiver disponível.</p>
+            <div class="modal-actions">
+                <button class="btn-confirm" onclick="confirmReserve()">✅ Confirmar</button>
+                <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

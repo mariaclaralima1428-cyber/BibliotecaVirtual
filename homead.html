@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca — Administrador</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="stylead.css">
+  <style>
+    /* Pequeno ajuste visual para os seletores de data combinarem com a tabela */
+    .input-data-tabela {
+      font-family: 'Lato', sans-serif;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 5px 8px;
+      color: #333;
+      background-color: #fff;
+      font-size: 14px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .input-data-tabela:focus {
+      border-color: #888;
+    }
+  </style>
+</head>
+
+<body>
+
+  <aside id="sidebar">
+    <div class="logo">
+      <img src="logo.png" class="logo">
+      <div class="logo-title">Bem vindo</div>
+    </div>
+    <ul class="nav-items">
+      <li><a href="#" class="active" id="nav-registro" onclick="showPanel('registro',this)">
+          <span class="menu-icon">✦</span>
+          Registro de livros</a>
+      </li>
+      <li><a href="#" id="nav-catalogados" onclick="showPanel('catalogados',this)"> <span class="menu-icon">✦</span>
+          Livros catalogados <span class="badge" id="badge-cat">0</span></a></li>
+      <li><a href="#" onclick="showPanel('reservados',this)"><span class="menu-icon">✦</span> Livros reservados</a></li>
+      <li><a href="#" onclick="showPanel('solicitacoes',this)"><span class="menu-icon">✦</span> Solicitações de reserva
+          <span class="badge" id="badge-sol">0</span></a></li>
+    </ul>
+    <a href="index.html" class="sair-btn">⬅ Sair</a>
+  </aside>
+
+  <main id="main">
+
+
+    <a href="#" class="fab-add" style="color: #673a23;" onclick="showPanel('registro',this)">+</a>
+
+    <section class="panel active" id="panel-registro">
+      <div class="ornament-bar">Lumina</div>
+
+      <div class="panel-title">Registro de livros
+
+      </div>
+
+
+      <div class="form-card">
+        <form id="form-livro" onsubmit="registrarLivro(event)">
+          <div class="form-row">
+            <div class="form-group" style="flex:3; min-width:220px;">
+              <label>Título</label>
+              <input class="form-control" id="titulo" placeholder="Título do livro" required>
+            </div>
+          </div>
+
+
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nome do autor</label>
+              <input class="form-control" id="autor" placeholder="Nome autor" required>
+            </div>
+
+            <div class="form-group">
+              <label>Gênero literário</label>
+              <input class="form-control" id="genero" placeholder="Gênero literário">
+            </div>
+          </div>
+
+          <div class="form-row" style="align-items:flex-end;">
+            <div class="form-group">
+              <label>Nº de páginas</label>
+              <input class="form-control" id="num_paginas" type="number" min="1" placeholder="Páginas">
+            </div>
+
+            <div class="form-group">
+              <label>Editora</label>
+              <input class="form-control" id="editora" placeholder="Editora">
+            </div>
+
+            <div class="form-group">
+              <label>Ano de lançamento</label>
+              <input class="form-control" id="ano_lancamento" type="number" min="1000" max="2099" placeholder="Ano">
+            </div>
+
+            <div class="form-group" style="min-width: 130px;">
+              <label>Capa do livro</label>
+              <div class="upload-area" onclick="document.getElementById('capa-file').click()"
+                style="cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px dashed #ccc; padding: 5px; border-radius: 20px; height: 10px; box-sizing: border-box;; background-color: rgba(207, 149, 111, 0.356);">
+                <input type="file" id="capa-file" accept="image/*" onchange="previewCapa(this)" style="display:none;">
+                <span style="font-size: 12px; color: #723f3f;">Adicionar foto</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="flex:1;">
+              <label>Resumo</label>
+              <textarea class="form-control" id="resumo" placeholder="Resumo do livro…"></textarea>
+            </div>
+          </div>
+
+          <div class="form-bottom">
+            <button type="submit" class="btn btn-primary">Registrar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-catalogados">
+      <div class="panel-title">Livros catalogados</div>
+      <div class="table-wrap">
+
+        <div class="search-box">
+          <input type="text" id="pesquisa-catalogados" placeholder="Pesquisar...">
+
+          <select id="filtro-catalogados">
+            <option value="all">Todos</option>
+            <option value="id">ID</option>
+            <option value="titulo">Título</option>
+            <option value="autor">Autor</option>
+            <option value="genero">Gênero</option>
+            <option value="editora">Editora</option>
+            <option value="ano">Ano</option>
+            <option value="status">Status</option>
+          </select>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Capa</th>
+              <th>Título</th>
+              <th>Autor</th>
+              <th>Gênero</th>
+              <th>Editora</th>
+              <th>Ano</th>
+              <th>Avaliação</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-catalogados"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty-catalogados" style="display:none">
+        Nenhum livro cadastrado ainda.
+      </div>
+    </section>
+
+    <section class="panel" id="panel-reservados">
+      <div class="panel-title">Livros reservados</div>
+      <div class="table-wrap">
+
+        <div class="search-box">
+          <input type="text" id="pesquisa-reservados" placeholder="Pesquisar...">
+
+          <select id="filtro-reservados">
+            <option value="all">Todos</option>
+            <option value="id">ID</option>
+            <option value="livro">Livro</option>
+            <option value="usuario">Usuário</option>
+            <option value="status">Status</option>
+          </select>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Livro</th>
+              <th>Usuário</th>
+              <th>Data reserva</th>
+              <th>Data devolução</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-reservados"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty-reservados" style="display:none">
+        Nenhum livro reservado.
+      </div>
+    </section>
+
+    <section class="panel" id="panel-solicitacoes">
+      <div class="panel-title">Solicitações de reserva</div>
+      <div class="table-wrap">
+
+        <div class="search-box">
+          <input type="text" id="pesquisa-solicitacoes" placeholder="Pesquisar...">
+
+          <select id="filtro-solicitacoes">
+            <option value="all">Todos</option>
+            <option value="id">ID</option>
+            <option value="livro">Livro</option>
+            <option value="usuario">Usuário</option>
+            <option value="status">Status</option>
+          </select>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Livro</th>
+              <th>Usuário</th>
+              <th>Data solicitada</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-solicitacoes"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty-solicitacoes" style="display:none">
+        Nenhuma solicitação pendente.
+      </div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    // ── Config ────────────────────────────────────────────────────────────────
+    const API = "http://localhost:3000/api";
+    let capaBase64 = '';
+    const padraoCapa = 'imagens/iconcapa.png';
+
+    // ── Navigation ────────────────────────────────────────────────────────────
+    function showPanel(name, el) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-items a').forEach(a => a.classList.remove('active'));
+      document.getElementById('panel-' + name).classList.add('active');
+      if (el) el.classList.add('active');
+
+      if (name === 'catalogados') loadCatalogados();
+      if (name === 'reservados') loadReservados();
+      if (name === 'solicitacoes') loadSolicitacoes();
+    }
+
+    // ── Toast ─────────────────────────────────────────────────────────────────
+    function toast(msg, dur = 3000) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), dur);
+    }
+
+    // ── Stars ─────────────────────────────────────────────────────────────────
+    function stars(n) {
+      n = Math.round(n);
+      return '★'.repeat(n) + '☆'.repeat(5 - n);
+    }
+
+
+    // ── Preview capa ──────────────────────────────────────────────────────────
+  
+
+function previewCapa(input) {
+  const file = input.files[0];
+  if (file) {
+    // Validação de tamanho no próprio frontend (bloqueia se for maior que 2MB)
+    if (file.size > 2 * 1024 * 1024) { 
+      alert("A imagem selecionada é muito pesada! Escolha uma foto de até 2MB.");
+      input.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      capaBase64 = e.target.result; // Guarda o texto Base64 puro
+      document.getElementById('capa-file').src = capaBase64;
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+    // ── Registrar livro ───────────────────────────────────────────────────────
+    // Manipulador do formulário de cadastro (CORRIGIDO)
+   
+
+async function registrarLivro(event) {
+  event.preventDefault();
+
+  // 1. Pegando os textos limpos do formulário
+  const t = document.getElementById('titulo').value.trim();
+  const a = document.getElementById('autor').value.trim();
+  const g = document.getElementById('genero').value;
+  const e = document.getElementById('editora').value.trim();
+  const r = document.getElementById('resumo').value.trim();
+
+  // 2. Convertendo os números sem deixar margem para erro
+  const anoTxt = document.getElementById('ano_lancamento').value.trim();
+  const pagTxt = document.getElementById('num_paginas').value.trim();
+  const anoNum = anoTxt ? parseInt(anoTxt, 10) : null;
+  const pagNum = pagTxt ? parseInt(pagTxt, 10) : null;
+
+  // 3. O fetch direto e sem frescura de variáveis
+  try {
+    const res = await fetch('http://localhost:3000/api/livros', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        titulo: t,
+        autor: a,
+        genero: g,
+        num_paginas: pagNum,
+        editora: e,
+        ano_lancamento: anoNum,
+        resumo: r,
+        capa: null
+      })
+    });
+
+    const data = await res.json();
+
+    if (res.ok && data.success) {
+      alert("Livro cadastrado com sucesso!");
+      document.getElementById('form-livro').reset();
+      if (typeof loadCatalogados === 'function') loadCatalogados();
+    } else {
+      alert(data.error || "O banco de dados recusou os dados.");
+    }
+  } catch (erro) {
+    console.error("Erro na requisição:", erro);
+    alert("O servidor está desligado ou o CORS está bloqueando.");
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function limparFormulario() {
+      document.getElementById('titulo').value = '';
+      document.getElementById('autor').value = '';
+      document.getElementById('genero').value = '';
+      document.getElementById('num_paginas').value = '';
+      document.getElementById('editora').value = '';
+      document.getElementById('ano_lancamento').value = '';
+      document.getElementById('resumo').value = '';
+      document.getElementById('capa-preview').src = padraoCapa;
+      capaBase64 = '';
+    }
+
+    // ── Carregar catalogados ──────────────────────────────────────────────────
+    async function loadCatalogados() {
+      const tbody = document.getElementById('tbody-catalogados');
+      const empty = document.getElementById('empty-catalogados');
+      try {
+        const res = await fetch(`${API}/livros`);
+        const data = await res.json();
+        renderCatalogados(data, tbody, empty);
+        document.getElementById('badge-cat').textContent = data.length;
+      } catch (err) {
+        console.error("Erro ao carregar catalogados:", err);
+        tbody.innerHTML = '';
+        empty.style.display = 'block';
+      }
+    }
+
+    function renderCatalogados(data, tbody, empty) {
+      if (!data || !data.length) { empty.style.display = 'block'; tbody.innerHTML = ''; return; }
+      empty.style.display = 'none';
+      tbody.innerHTML = data.map(l => `
+    <tr>
+      <td>${l.id}</td>
+      <td>${l.capa_url ? `<img src="${l.capa_url}" style="width:36px;height:50px;object-fit:cover;border-radius:4px;">` : '📖'}</td>
+      <td><strong>${l.titulo}</strong></td>
+      <td>${l.autor}</td>
+      <td>${l.genero || '—'}</td>
+      <td>${l.editora || '—'}</td>
+      <td>${l.ano_lancamento || '—'}</td>
+      <td><span class="stars">${stars(l.media_avaliacao || 0)}</span></td>
+      <td>
+  <span class="status-badge ${l.disponivel ? 'status-disponivel' : 'status-indisponivel'}" style="padding: 4px 8px; display: inline-block; border-radius: 4px;">
+    ${l.disponivel ? 'Disponível' : 'Reservado'}
+  </span>
+    </td>
+      <td class="actions">
+        <button class="btn btn-sm btn-danger" onclick="excluirLivro(${l.id})">Excluir</button>
+      </td>
+    </tr>`).join('');
+    }
+
+    // ── Alterar Status via Seletor do Catálogo ───────────────────────────
+    async function alterarStatusLivro(id, novoStatus) {
+      const disponivel = parseInt(novoStatus);
+      try {
+        const res = await fetch(`${API}/livros/${id}/status`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ disponivel })
+        });
+
+        if (res.ok) {
+          toast('Status do livro atualizado no banco!');
+          loadCatalogados();
+        } else {
+          toast('❌ Não foi possível atualizar o status.');
+        }
+      } catch (err) {
+        console.error("Erro ao alterar status do livro:", err);
+        toast('❌ Erro na comunicação com o servidor.');
+      }
+    }
+
+    // ── Excluir livro (Catalogados) ───────────────────────────────────────────
+    async function excluirLivro(id) {
+      if (!confirm('Tem certeza que deseja excluir este livro do acervo?')) return;
+
+      try {
+        const res = await fetch(`${API}/livros/${id}`, {
+          method: 'DELETE'
+        });
+
+        if (res.ok) {
+          toast('Livro removido com sucesso do banco.');
+          loadCatalogados();
+          atualizarBadges();
+        } else {
+          toast('❌ Erro ao remover livro.');
+        }
+      } catch (err) {
+        console.error("Erro ao excluir livro:", err);
+        toast('❌ Erro na comunicação com o servidor.');
+      }
+    }
+
+    // ── Salvar Alterações de Data da Reserva ──────────────────────────────────
+    async function atualizarDatasReserva(idReserva, campo, novaData) {
+      try {
+        // Envia o campo dinâmico (data_reserva ou data_devolucao) para a rota correspondente do Node
+        const res = await fetch(`${API}/admin/reservas/datas`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: idReserva, campo: campo, data: novaData })
+        });
+
+        if (res.ok) {
+          toast('Data salva com sucesso no banco.');
+        } else {
+          toast('❌ Erro ao salvar data.');
+        }
+      } catch (err) {
+        console.error("Erro ao atualizar data da reserva:", err);
+        toast('❌ Erro de conexão.');
+      }
+    }
+
+// ── Carregar reservados ───────────────────────────────────────────────────
+async function loadReservados() {
+  const tbody = document.getElementById('tbody-reservados');
+  const empty = document.getElementById('empty-reservados');
+  try {
+    // 🌟 CORRIGIDO: Rota alterada para buscar de ${API}/reservas
+    const res = await fetch(`${API}/reservas`);
+    const todosOsDados = await res.json();
+    
+   const data = todosOsDados.filter(r => r.status.toLowerCase() === 'aprovada' || r.status.toLowerCase() === 'aprovado');
+    renderReservados(data, tbody, empty);
+  } catch (err) {
+    console.error("Erro ao carregar reservados:", err);
+    tbody.innerHTML = '';
+    if (empty) empty.style.display = 'block';
+  }
+}
+
+
+    // ── Renderizar Reservados ─────────────────────────────────────────────────
+  function renderReservados(data, tbody, empty) {
+  if (!data || !data.length) { if(empty) empty.style.display = 'block'; tbody.innerHTML = ''; return; }
+  if(empty) empty.style.display = 'none';
+  
+  tbody.innerHTML = data.map(r => `
+    <tr>
+      <td>${r.id}</td>
+      <td><strong>${r.titulo || 'Livro Removido'}</strong></td>
+      <td>${r.usuario}</td>
+      <td>
+        <input type="date" class="input-data-tabela" value="${r.data_solicitacao ? r.data_solicitacao.split('T')[0] : ''}" disabled>
+      </td>
+      <td>
+        <input type="date" class="input-data-tabela" value="${r.data_limite ? r.data_limite.split('T')[0] : ''}" disabled>
+      </td>
+      <td><span class="status-badge status-aprovada">Aprovada</span></td>
+      <td class="actions">
+        <button class="btn btn-sm btn-danger" onclick="cancelarReserva(${r.id})">Excluir</button>
+      </td>
+    </tr>`).join('');
+}
+
+    // ── Cancelar/Excluir Reserva Ativa ────────────────────────────────────────
+    async function cancelarReserva(id) {
+      if (!confirm('Tem certeza que deseja excluir esta reserva? O livro voltará a ficar disponível.')) return;
+
+      try {
+        const res = await fetch(`${API}/admin/reservas/cancelar`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id }),
+        });
+
+        const data = await res.json();
+        if (data.sucesso) {
+          toast('Reserva removida e livro liberado!');
+        } else {
+          toast('❌ Não foi possível remover a reserva.');
+        }
+      } catch (err) {
+        console.error("Erro ao remover reserva:", err);
+        toast('❌ Erro na comunicação com o servidor.');
+      }
+
+      // Recarrega as tabelas para atualizar os dados e os status instantaneamente
+      loadReservados();
+      loadCatalogados();
+      atualizarBadges();
+    }
+
+
+// ── Carregar solicitacoes ─────────────────────────────────────────────────
+async function loadSolicitacoes() {
+  const tbody = document.getElementById('tbody-solicitacoes');
+  const empty = document.getElementById('empty-solicitacoes');
+  
+  try {
+    const res = await fetch(`${API}/reservas`);
+    const respostaBackend = await res.json();
+
+    // 🌟 MOSTRA NO CONSOLE EXATAMENTE O QUE VEIO DO SERVIDOR
+    console.log("Formato recebido do servidor:", respostaBackend);
+
+    // Variável de segurança que sempre será uma lista, aconteça o que acontecer
+    let listaDeReservas = [];
+
+    // 🌟 DESCOBRE ONDE ESTÁ A LISTA (Mesmo se o servidor mudar o formato)
+    if (Array.isArray(respostaBackend)) {
+      listaDeReservas = respostaBackend; // Veio certinho como lista
+    } else if (respostaBackend && Array.isArray(respostaBackend.data)) {
+      listaDeReservas = respostaBackend.data; // Veio escondido dentro de 'data'
+    } else if (respostaBackend && Array.isArray(respostaBackend.reservas)) {
+      listaDeReservas = respostaBackend.reservas; // Veio escondido dentro de 'reservas'
+    } else if (respostaBackend && respostaBackend.error) {
+      console.error("O banco de dados retornou um erro:", respostaBackend.error);
+      throw new Error(respostaBackend.error);
+    } else {
+      console.error("O servidor não enviou uma lista válida!", respostaBackend);
+    }
+
+    // 🌟 AGORA ESTAMOS 100% SEGUROS PARA USAR O FILTER!
+    const data = listaDeReservas.filter(r => {
+      if (!r || !r.status) return false; 
+      return String(r.status).toLowerCase() === 'pendente';
+    });
+    
+    renderSolicitacoes(data, tbody, empty);
+    
+    const badge = document.getElementById('badge-sol');
+    if (badge) badge.textContent = data.length || '0';
+
+  } catch (err) {
+    console.error("Erro crítico ao carregar solicitações:", err);
+    if (tbody) tbody.innerHTML = '';
+    if (empty) empty.style.display = 'block';
+  }
+}
+
+// ── Renderizar Solicitações ───────────────────────────────────────────────
+function renderSolicitacoes(data, tbody, empty) {
+  if (!data || !data.length) { 
+    if(empty) empty.style.display = 'block'; 
+    tbody.innerHTML = ''; 
+    return; 
+  }
+  if(empty) empty.style.display = 'none';
+  
+  tbody.innerHTML = data.map(r => `
+    <tr>
+      <td>${r.id}</td>
+      <td><strong>${r.titulo || 'Livro Removido'}</strong></td>
+      <td>${r.usuario}</td>
+      <td>${formatDate(r.data_solicitacao)}</td>
+      <td>
+        <span class="status-badge" style="background-color: #e67e22; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem;">
+          Pendente
+        </span>
+      </td>
+      <td class="actions">
+        <button class="btn btn-sm btn-primary" style="background-color: #27ae60; border: none;" onclick="atualizarReserva(${r.id}, 'Aprovado')">Aprovar</button>
+        <button class="btn btn-sm btn-danger" onclick="atualizarReserva(${r.id}, 'Rejeitado')">Recusar</button>
+      </td>
+    </tr>`).join('');
+}
+
+ async function atualizarReserva(id, status) {
+  try {
+    // 🌟 CORRIGIDO: Método alterado para PUT e rota adaptada para /api/reservas/ID
+    const res = await fetch(`${API}/reservas/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: status }) // Envia 'Aprovado' ou 'Rejeitado'
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+      toast(status === 'Aprovado' ? ' ✓ Reserva aprovada!' : '❌ Reserva recusada.');
+    } else {
+      toast('❌ Não foi possível processar a ação.');
+    }
+  } catch (err) {
+    console.error("Erro ao atualizar reserva:", err);
+    toast('❌ Erro na comunicação com o servidor.');
+  }
+
+  // Recarrega os painéis em tempo real
+  loadSolicitacoes();
+  loadReservados();
+  loadCatalogados();
+  atualizarBadges();
+}
+
+
+    // ── Badges ────────────────────────────────────────────────────────────────
+ async function atualizarBadges() {
+  try {
+    const r1 = await fetch(`http://localhost:3000/api/livros`);
+    const d1 = await r1.json();
+    document.getElementById('badge-cat').textContent = d1.length;
+
+    // 🌟 CORRIGIDO: Rota unificada para /api/reservas
+    const r2 = await fetch(`http://localhost:3000/api/reservas`);
+    const d2 = await r2.json();
+    const pend = d2.filter(r => r.status.toLowerCase() === 'pendente').length;
+    document.getElementById('badge-sol').textContent = pend || '0';
+  } catch (err) {
+    console.error("Erro ao atualizar badges:", err);
+  }
+}
+
+    function formatDate(d) {
+      if (!d) return '—';
+      // Separa apenas a data caso venha com timestamp do SQLite (YYYY-MM-DD hh:mm:ss)
+      const apenasData = d.split(' ')[0];
+      const dt = new Date(apenasData + 'T00:00:00');
+      return dt.toLocaleDateString('pt-BR');
+    }
+
+    // Configura o evento do formulário quando o DOM estiver pronto
+    document.addEventListener('DOMContentLoaded', () => {
+      atualizarBadges();
+    });
+
+    function filtrarTabela(inputId, tabelaId, filtroId) {
+
+      const pesquisa =
+        document.getElementById(inputId)
+          .value.toLowerCase();
+
+      const filtro =
+        document.getElementById(filtroId)
+          .value;
+
+      const linhas =
+        document.querySelectorAll(`#${tabelaId} tr`);
+
+      linhas.forEach(linha => {
+
+        const colunas = linha.querySelectorAll("td");
+
+        if (!colunas.length) return;
+
+        let texto = "";
+
+        switch (filtro) {
+
+          case "id":
+            texto = colunas[0]?.innerText || "";
+            break;
+
+          case "titulo":
+          case "livro":
+            texto = colunas[2]?.innerText ||
+              colunas[1]?.innerText || "";
+            break;
+
+          case "autor":
+            texto = colunas[3]?.innerText || "";
+            break;
+
+          case "genero":
+            texto = colunas[4]?.innerText || "";
+            break;
+
+          case "editora":
+            texto = colunas[5]?.innerText || "";
+            break;
+
+          case "ano":
+            texto = colunas[6]?.innerText || "";
+            break;
+
+          case "usuario":
+            texto = colunas[2]?.innerText || "";
+            break;
+
+          case "status":
+            texto = colunas[colunas.length - 2]?.innerText || "";
+            break;
+
+          default:
+            texto = linha.innerText;
+        }
+
+        linha.style.display =
+          texto.toLowerCase().includes(pesquisa)
+            ? ""
+            : "none";
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+
+      atualizarBadges();
+
+      // Catalogados
+      document.getElementById("pesquisa-catalogados")
+        ?.addEventListener("keyup", () =>
+          filtrarTabela(
+            "pesquisa-catalogados",
+            "tbody-catalogados",
+            "filtro-catalogados"
+          ));
+
+      document.getElementById("filtro-catalogados")
+        ?.addEventListener("change", () =>
+          filtrarTabela(
+            "pesquisa-catalogados",
+            "tbody-catalogados",
+            "filtro-catalogados"
+          ));
+
+      // Reservados
+      document.getElementById("pesquisa-reservados")
+        ?.addEventListener("keyup", () =>
+          filtrarTabela(
+            "pesquisa-reservados",
+            "tbody-reservados",
+            "filtro-reservados"
+          ));
+
+      document.getElementById("filtro-reservados")
+        ?.addEventListener("change", () =>
+          filtrarTabela(
+            "pesquisa-reservados",
+            "tbody-reservados",
+            "filtro-reservados"
+          ));
+
+      // Solicitações
+      document.getElementById("pesquisa-solicitacoes")
+        ?.addEventListener("keyup", () =>
+          filtrarTabela(
+            "pesquisa-solicitacoes",
+            "tbody-solicitacoes",
+            "filtro-solicitacoes"
+          ));
+
+      document.getElementById("filtro-solicitacoes")
+        ?.addEventListener("change", () =>
+          filtrarTabela(
+            "pesquisa-solicitacoes",
+            "tbody-solicitacoes",
+            "filtro-solicitacoes"
+          ));
+    });
+
+  </script>
+</body>
+
+</html>

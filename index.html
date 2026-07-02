@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ══ RESET & VARS ══════════════════════════════════════════ */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --sand: #C4A882;
+      --sand-light: #D9C4A8;
+      --sand-dark: #A8906A;
+      --cream: #442614;
+      --cream-light: #FAF5EE;
+      --brown-dark: #2C1F14;
+      --brown-mid: #5C3D2E;
+      --brown-text: #3A2415;
+      --white: #FEFCF8;
+      --shadow: 0 8px 32px rgba(44, 31, 20, 0.18);
+      --shadow-sm: 0 2px 12px rgba(44, 31, 20, 0.12);
+      --radius: 18px;
+      --radius-sm: 10px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background: var(--cream);
+      color: var(--brown-text);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ══ SPLASH SCREEN ═══════════════════════════════════════════ */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: var(--brown-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      animation: splashIn 0.8s ease forwards;
+    }
+
+    /* 🌟 NOVO: Esse faz o círculo perfeito de fundo onde a logo fica centralizada */
+    .splash-logo-circle {
+      width: 210px;
+      height: 210px;
+      background: var(--sand);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 60px rgba(114, 98, 76, 0.4);
+    }
+
+    /* 🌟 ATUALIZADO: Regula o tamanho e comportamento da imagem da logo */
+    .logo {
+      width: 500px;
+      /* Ajuste esse valor se quiser a logo maior ou menor dentro do círculo */
+      height: auto;
+      object-fit: contain;
+    }
+
+    .splash-icon svg {
+      width: 64px;
+      height: 64px;
+      fill: var(--brown-dark);
+    }
+
+    .splash-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--sand-light);
+      letter-spacing: 4px;
+    }
+
+    .splash-sub {
+      font-size: 0.85rem;
+      letter-spacing: 6px;
+      color: var(--sand-dark);
+      text-transform: uppercase;
+    }
+
+    .splash-loader {
+      margin-top: 40px;
+      width: 160px;
+      height: 2px;
+      background: rgba(196, 168, 130, 0.2);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .splash-loader-bar {
+      height: 100%;
+      width: 0;
+      background: var(--sand);
+      animation: loadBar 1.4s ease forwards 0.3s;
+    }
+
+    @keyframes loadBar {
+      to {
+        width: 100%;
+      }
+    }
+
+    @keyframes splashIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ========================================== HOME ========================================== */
+    .welcome-card {
+      width: 90%;
+      max-width: 420px;
+      min-height: 650px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 40px;
+      background: #c4a982c3;
+      border-radius: 30px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, .15);
+    }
+
+    .welcome-logo {
+      width: 220px;
+      max-width: 80%;
+      height: auto;
+      margin-bottom: 25px;
+    }
+
+    .welcome-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      color: var(--brown-dark);
+      margin-bottom: 15px;
+    }
+
+    .welcome-subtitle {
+      color: var(--brown-mid);
+      font-size: 1rem;
+      margin-bottom: 35px;
+    }
+
+    .welcome-card .btn-primary {
+      width:90%;
+      max-width: 250px;
+      background:#855c43;
+    }
+
+    .welcome-card .cadastro-link {
+      margin-top: 20px;
+    }
+
+    /* MOBILE */
+    @media(max-width:900px) {
+      .welcome-card {
+        padding: 30px;
+      }
+
+      .welcome-logo {
+        width: 900px;
+        max-width: 100%;
+        margin-bottom: -20px;
+      }
+
+      .welcome-title {
+        font-size: 2.3rem;
+      }
+
+      .welcome-subtitle {
+        font-size: .95rem;
+      }
+    }
+
+    /* ══ APP CONTAINER ════════════════════════════════════════════ */
+    #app {
+      min-height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+
+    /* ══ AUTH PAGES (Login / Cadastro / Reset) ══════════════════ */
+    .auth-page {
+
+      display: none;
+      width: 100%;
+      min-height: 100vh;
+      flex-direction: row;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .auth-page.active {
+      display: flex;
+    }
+
+
+
+    .auth-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, rgba(44, 31, 20, 0.3), transparent);
+    }
+
+
+
+
+    .auth-form-wrap {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .auth-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--brown-dark);
+      margin-bottom: 36px;
+    }
+
+
+    .field-group {
+      margin-bottom: 22px;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 8px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: var(--brown-dark);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 16px 20px;
+      background: var(--cream-light);
+      border: 2px solid transparent;
+      border-radius: 50px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.95rem;
+      color: var(--brown-text);
+      transition: var(--transition);
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--brown-mid);
+      box-shadow: 0 0 0 4px rgba(92, 61, 46, 0.1);
+    }
+
+    .auth-link {
+      display: block;
+      text-align: right;
+      margin-bottom: 22px;
+      font-size: 0.85rem;
+      color: var(--brown-mid);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .auth-link:hover {
+      color: var(--brown-dark);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 17px;
+      background: var(--cream-light);
+      color: var(--brown-dark);
+      border: none;
+      border-radius: 50px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      background: var(--white);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .auth-divider {
+      text-align: center;
+      margin: 20px 0;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--brown-mid);
+      font-size: 0.9rem;
+    }
+
+    .auth-alt {
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: var(--brown-dark);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .auth-alt:hover {
+      color: var(--brown-mid);
+      text-decoration: underline;
+    }
+
+    /* Error message */
+    .auth-error {
+      background: rgba(180, 50, 50, 0.12);
+      border: 1px solid rgba(180, 50, 50, 0.3);
+      color: #8b1a1a;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .auth-error.show {
+      display: block;
+    }
+
+    .auth-success {
+      background: rgba(50, 120, 50, 0.12);
+      border: 1px solid rgba(50, 120, 50, 0.3);
+      color: #1a5c1a;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .auth-success.show {
+      display: block;
+    }
+
+    /* ══ RESET SENHA ══════════════════════════════════════════════ */
+    .reset-step {
+      display: none;
+    }
+
+    .reset-step.active {
+      display: block;
+    }
+
+    .reset-code-input {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 16px 0;
+    }
+
+    .reset-code-input input {
+      width: 50px;
+      height: 58px;
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      background: var(--cream-light);
+      border: 2px solid transparent;
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: var(--transition);
+      color: var(--brown-dark);
+    }
+
+    .reset-code-input input:focus {
+      border-color: var(--brown-mid);
+    }
+
+    /* ══ ANIMATIONS ══════════════════════════════════════════════ */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+
+
+
+    /* ================================================= */
+    /* NOVO LOGIN ESTILO PERFIL */
+    /* ================================================= */
+
+    /* CONTAINER PRINCIPAL */
+    .login-container {
+      width: 100%;
+      padding: 40px 80px 40px 80px;
+
+      background: rgba(255, 255, 255, 0.115);
+      /* Fundo branco com 20% de opacidade */
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* LADO ESQUERDO */
+    .login-left {
+      width: 50%;
+      background: #c4a982c3;
+      border-radius: 0px 40px 40px 0px;
+      opacity: 3px;
+      display: flex;
+      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px;
+    }
+
+    /* LADO DIREITO */
+    .login-right {
+      width: 50%;
+      border-radius: 40px 0px 0px 40px;
+      opacity: 3px;
+      background: var(--sand);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* LOGO */
+    .login-logo {
+      width: 960px;
+      height: auto;
+      object-fit: contain;
+    }
+
+    /* SELETOR USUÁRIO / ADMIN */
+    .login-selector {
+      width: 100%;
+      max-width: 450px;
+      display: flex;
+      margin-bottom: 40px;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, .15);
+    }
+
+    /* BOTÕES */
+    .login-tab {
+      flex: 1;
+      border: none;
+      padding: 18px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .3s;
+    }
+
+    /* ATIVO */
+    .login-tab.active {
+      background: #5C3D2E;
+      color: white;
+      opacity: 1;
+    }
+
+    /* INATIVO */
+    .login-tab.inactive {
+      background: #ffffff;
+      color: #5C3D2E;
+      opacity: .55;
+    }
+
+    .login-tab:hover {
+      opacity: 1;
+    }
+
+
+
+    /* FORMULÁRIO */
+    .auth-form-wrap {
+      width: 100%;
+      max-width: 450px;
+    }
+
+    .auth-title {
+      font-size: 3rem;
+      margin-bottom: 30px;
+    }
+
+    /* CADASTRE-SE */
+    .cadastro-link {
+      text-align: center;
+      margin-top: 20px;
+      color: #5C3D2E;
+    }
+
+    .cadastro-link span {
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .cadastro-link span:hover {
+      color: #2C1F14;
+    }
+
+    /* MOBILE */
+    /* MOBILE */
+
+    @media (max-width:900px) {
+
+      body {
+        overflow-y: auto;
+        
+      }
+
+      .login-container {
+        padding: 0;
+        min-height: 100vh;
+        flex-direction: column;
+        background: transparent;
+      }
+
+      /* ÁREA DA LOGO */
+      .login-right {
+        width: 85px;
+        height: 85px;
+       margin-top:10px;
+       margin-left:10px;
+
+     
+      background: var(--sand);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 60px rgba(114, 98, 76, 0.4);
+  
+      }
+
+      .login-logo {
+        width:220px; 
+      }
+
+      /* ÁREA DO FORMULÁRIO */
+      .login-left {
+        width: 100%;
+        flex: 1;
+        background-color:#7b6452;
+        border-radius: 35px 35px 0 0;
+
+        padding: 35px 25px;
+
+        justify-content: flex-start;
+        align-items: center;
+      }
+
+      .auth-form-wrap {
+        width: 100%;
+        max-width: 420px;
+      }
+
+      .login-selector {
+        width: 100%;
+        max-width: none;
+        margin-bottom: 25px;
+      }
+
+      .login-tab {
+        padding: 14px;
+        font-size: 14px;
+      }
+
+      .auth-title {
+        font-size: 2rem;
+        text-align: center;
+        margin-bottom: 25px;
+      }
+
+      .field-input {
+        padding: 14px 18px;
+      }
+
+      .btn-primary {
+        width: 100%;
+        padding: 16px;
+      }
+
+      .cadastro-link {
+        text-align: center;
+      }
+
+      .reset-code-input {
+        gap: 6px;
+      }
+
+      .reset-code-input input {
+        width: 42px;
+        height: 50px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══ SPLASH ══════════════════════════════════════════════ -->
+  <div id="splash">
+    <div class="splash-logo">
+      <div class="splash-logo-circle">
+        <img src="logo.png" class="logo">
+      </div>
+      <div class="splash-title">Lumina</div>
+      <div class="splash-loader">
+        <div class="splash-loader-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================= -->
+  <!-- HOME -->
+  <!-- ========================================= -->
+
+  <div class="auth-page" id="page-home">
+
+    <div class="welcome-card">
+
+      <img src="logo.png" alt="Logo" class="welcome-logo">
+
+      <h1 class="welcome-title">
+        Bem-vindo
+      </h1>
+
+      <p class="welcome-subtitle">
+        Sua biblioteca digital de livros
+      </p>
+
+      <button class="btn-primary" onclick="showPage('page-login')">
+
+        Fazer Login
+
+      </button>
+
+      <div class="cadastro-link">
+
+        Não possui conta?
+
+        <span onclick="showPage('page-cadastro')">
+
+          Cadastre-se
+
+        </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ========================================= -->
+  <!-- LOGIN USUÁRIO -->
+  <!-- ========================================= -->
+
+  <div class="auth-page active" id="page-login">
+
+    <div class="login-container">
+
+       <div class="login-right">
+
+        <img src="logo.png" alt="Logo" class="login-logo">
+
+      </div>
+
+
+      <div class="login-left">
+
+        <div class="login-selector">
+
+          <button class="login-tab active" onclick="showPage('page-login')">
+
+            Usuário
+
+          </button>
+
+          <button class="login-tab inactive" onclick="showPage('page-login-admin')">
+
+            Administrador
+
+          </button>
+
+        </div>
+
+        <div class="auth-form-wrap">
+
+          <div class="auth-title">
+            Bem-vindo de volta
+          </div>
+
+          <div class="auth-error" id="login-error"></div>
+
+          <div class="field-group">
+
+            <label class="field-label">
+              Usuário
+            </label>
+
+            <input type="text" class="field-input" id="login-usuario" placeholder="seu_email">
+
+          </div>
+
+          <div class="field-group">
+
+            <label class="field-label">
+              Senha
+            </label>
+
+            <input type="password" class="field-input" id="login-senha" placeholder="••••••••">
+
+          </div>
+
+          <span class="auth-link" onclick="showPage('page-reset')"> Esqueceu a senha? </span>
+
+          <button class="btn-primary" onclick="doLogin()">
+
+            Entrar
+
+          </button>
+
+          <div class="cadastro-link">
+
+            Não possui conta?
+
+            <span onclick="showPage('page-cadastro')">
+
+              Cadastre-se
+
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CADASTRO -->
+  <div class="auth-page" id="page-cadastro">
+    <div class="login-container">
+
+       <div class="login-right">
+
+        <img src="logo.png" class="login-logo">
+
+      </div>
+
+      <div class="login-left">
+
+        <div class="auth-form-wrap">
+
+          <div class="auth-title">
+            Criar Conta
+          </div>
+
+          <div class="auth-error" id="cadastro-error"></div>
+
+          <div class="field-group">
+            <label class="field-label">Usuário</label>
+            <input type="text" class="field-input" id="cad-usuario">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Email</label>
+            <input type="email" class="field-input" id="cad-email">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Senha</label>
+            <input type="password" class="field-input" id="cad-senha">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">
+              Confirmar senha
+            </label>
+
+            <input type="password" class="field-input" id="cad-confirma">
+          </div>
+
+          <button class="btn-primary" onclick="doCadastro()">
+            Cadastrar
+          </button>
+
+          <div class="cadastro-link">
+
+            Já possui conta?
+
+            <span onclick="showPage('page-login')">
+              Entrar
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RECUPERAR SENHA -->
+  <div class="auth-page" id="page-reset">
+    <div class="login-container">
+
+      <div class="login-right">
+
+        <img src="logo.png" class="login-logo">
+
+      </div>
+
+      <div class="login-left">
+
+        <div class="auth-form-wrap">
+
+          <div class="auth-title">
+            Recuperar Senha
+          </div>
+
+          <div class="auth-error" id="reset-error"></div>
+          <div class="auth-success" id="reset-success"></div>
+
+          <!-- STEP 1 -->
+
+          <div class="reset-step active" id="reset-step1">
+
+            <p style="margin-bottom:20px">
+
+              Informe seu email para
+              receber o código.
+
+            </p>
+
+            <div class="field-group">
+
+              <label class="field-label">
+                Email
+              </label>
+
+              <input type="email" class="field-input" id="reset-email">
+
+            </div>
+
+            <button class="btn-primary" onclick="doEnviarCodigo()">
+
+              Enviar código
+
+            </button>
+
+          </div>
+
+          <!-- STEP 2 -->
+
+          <div class="reset-step" id="reset-step2">
+
+            <p style="margin-bottom:20px">
+
+              Digite o código recebido.
+
+            </p>
+
+            <div class="reset-code-input">
+
+              <input type="text" maxlength="1" class="code-digit" oninput="moveCode(this,0)">
+              <input type="text" maxlength="1" class="code-digit" oninput="moveCode(this,1)">
+              <input type="text" maxlength="1" class="code-digit" oninput="moveCode(this,2)">
+              <input type="text" maxlength="1" class="code-digit" oninput="moveCode(this,3)">
+              <input type="text" maxlength="1" class="code-digit" oninput="moveCode(this,4)">
+              <input type="text" maxlength="1" class="code-digit" oninput="moveCode(this,5)">
+
+            </div>
+
+            <button class="btn-primary" onclick="doVerificarCodigo()">
+
+              Verificar código
+
+            </button>
+
+          </div>
+
+          <!-- STEP 3 -->
+
+          <div class="reset-step" id="reset-step3">
+
+            <div class="field-group">
+
+              <label class="field-label">
+                Nova senha
+              </label>
+
+              <input type="password" class="field-input" id="reset-nova">
+
+            </div>
+
+            <div class="field-group">
+
+              <label class="field-label">
+                Confirmar senha
+              </label>
+
+              <input type="password" class="field-input" id="reset-confirma">
+
+            </div>
+
+            <button class="btn-primary" onclick="doResetarSenha()">
+
+              Redefinir senha
+
+            </button>
+
+          </div>
+
+          <div class="cadastro-link" >
+            <span style="text-decoration: none;" onclick="showPage('page-login') ">
+              ← Voltar ao Login
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      
+    </div>
+  </div>
+  
+  <!-- ========================================= -->
+  <!-- LOGIN ADMIN -->
+  <!-- ========================================= -->
+  
+  <div class="auth-page" id="page-login-admin">
+    
+    <div class="login-container">
+
+      <div class="login-right">
+    
+        <img src="logo.png" alt="Logo" class="login-logo">
+    
+      </div>
+
+      <div class="login-left">
+
+        <div class="login-selector">
+
+          <button class="login-tab inactive" onclick="showPage('page-login')">
+
+            Usuário
+
+          </button>
+
+          <button class="login-tab active">
+
+            Administrador
+
+          </button>
+
+        </div>
+
+        <div class="auth-form-wrap">
+
+          <div class="auth-title">
+            Administrador
+          </div>
+
+          <div class="auth-error" id="admin-error"></div>
+
+          <div class="field-group">
+
+            <label class="field-label">
+              Usuário
+            </label>
+
+            <input type="text" class="field-input" id="admin-usuario" placeholder="admin">
+
+          </div>
+
+          <div class="field-group">
+
+            <label class="field-label">
+              Senha
+            </label>
+
+            <input type="password" class="field-input" id="admin-senha" placeholder="••••••••">
+
+          </div>
+
+          <button class="btn-primary" onclick="doLoginAdmin()">
+
+            Entrar
+
+          </button>
+
+        </div>
+
+      </div>
+
+
+    </div>
+  </div>
+
+
+  <script>
+    // ══════════════════════════════════════════════
+    // CONFIGURAÇÃO DA API
+    // ══════════════════════════════════════════════
+    const API = 'http://localhost:3000/api';
+
+    // ══════════════════════════════════════════════
+    // SPLASH SCREEN
+    // ══════════════════════════════════════════════
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('splash').classList.add('hidden');
+        document.body.style.overflow = 'auto';
+      }, 2200);
+    });
+
+    // ══════════════════════════════════════════════
+    // NAVEGAÇÃO ENTRE PÁGINAS AUTH
+    // ══════════════════════════════════════════════
+    function showPage(pageId) {
+
+      document
+        .querySelectorAll('.auth-page')
+        .forEach(page => {
+          page.classList.remove('active');
+        });
+
+      document
+        .getElementById(pageId)
+        .classList.add('active');
+
+      // Limpar erros
+      document.querySelectorAll('.auth-error, .auth-success').forEach(el => el.classList.remove('show'));
+    }
+
+    function showError(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg; el.classList.add('show');
+    }
+    function showSuccess(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg; el.classList.add('show');
+    }
+
+    // splash
+    function splashAndRedirect(token, isAdmin, usuario, customRedirect) {
+      localStorage.setItem('token', token);
+      localStorage.setItem('is_admin', isAdmin ? '1' : '0');
+      localStorage.setItem('usuario', usuario);
+
+      // Mostrar splash novamente
+      const splash = document.getElementById('splash');
+      splash.classList.remove('hidden');
+      splash.querySelector('.splash-loader-bar').style.animation = 'none';
+      splash.querySelector('.splash-loader-bar').style.width = '0';
+      setTimeout(() => {
+        splash.querySelector('.splash-loader-bar').style.animation = 'loadBar 1.2s ease forwards';
+      }, 50);
+
+      setTimeout(() => {
+        // Redireciona usando o link enviado dinamicamente pela API 
+        window.location.href = customRedirect || (isAdmin ? 'admin.html' : 'usuario.html');
+      }, 1600);
+    }
+
+    // Login usuario
+    async function fazerLogin(event) {
+      if (event) event.preventDefault();
+
+      // No seu HTML o campo de email/identificação possui o ID 'login-usuario'
+      const email = document.getElementById('login-usuario').value.trim();
+      const senha = document.getElementById('login-senha').value;
+
+      if (!email || !senha) return showError('login-error', 'Preencha todos os campos.');
+
+      try {
+        const res = await fetch(`${API}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, senha })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          if (data.role === 'user') {
+            // Guarda o nome na sessão para exibir na homeus
+            sessionStorage.setItem('username', data.username || email);
+          }
+
+          // Aciona sua animação nativa passando a rota de redirecionamento vinda do banco de dados (data.redirect)
+          const isAdmin = data.role === 'admin';
+          splashAndRedirect(data.token || '', isAdmin, data.username || email, data.redirect);
+        } else {
+          showError('login-error', data.error || "Erro ao fazer login");
+        }
+      } catch (err) {
+        showError('login-error', "Erro ao conectar ao servidor.");
+      }
+    }
+
+    // Mantém o mapeamento antigo como redirecionador de segurança caso algum botão chame por doLogin()
+    async function doLogin() {
+      await fazerLogin(null);
+    }
+
+    // LOGIN DO ADMINISTRADOR (Agora mapeia corretamente para 'email' na API)
+    async function doLoginAdmin(event) {
+      if (event) event.preventDefault();
+      const email = document.getElementById('admin-usuario').value.trim();
+      const senha = document.getElementById('admin-senha').value;
+
+      if (!email || !senha) return showError('admin-error', 'Preencha todos os campos.');
+
+      try {
+        const res = await fetch(`${API}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, senha }) // Envia como email para bater com a API
+        });
+        const data = await res.json();
+        if (!res.ok) return showError('admin-error', data.error || 'Erro ao entrar.');
+        if (data.role !== 'admin') return showError('admin-error', 'Este usuário não é administrador.');
+
+        splashAndRedirect(data.token || '', true, 'Admin', data.redirect);
+      } catch {
+        showError('admin-error', 'Não foi possível conectar ao servidor.');
+      }
+    }
+
+    // ══════════════════════════════════════════════
+    // CADASTRO
+    // ══════════════════════════════════════════════
+    async function doCadastro(event) {
+      if (event) event.preventDefault();
+      const usuario = document.getElementById('cad-usuario').value.trim();
+      const senha = document.getElementById('cad-senha').value;
+      const confirma = document.getElementById('cad-confirma').value;
+      const email = document.getElementById('cad-email').value.trim();
+
+      if (!usuario || !senha || !email) return showError('cadastro-error', 'Preencha todos os campos.');
+      if (senha !== confirma) return showError('cadastro-error', 'As senhas não coincidem.');
+      if (senha.length < 6) return showError('cadastro-error', 'A senha deve ter pelo menos 6 caracteres.');
+
+      try {
+        const res = await fetch(`${API}/cadastro`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: usuario, senha, email })
+        });
+        const data = await res.json();
+        if (!res.ok) return showError('cadastro-error', data.error || 'Erro ao cadastrar.');
+
+        alert('Cadastro realizado com sucesso!');
+        showPage('page-login'); // Altera a aba visível para o login automaticamente
+        document.getElementById('login-usuario').value = email; // Preenche o usuário cadastrado com o e-mail para facilitar
+      } catch {
+        showError('cadastro-error', 'Erro ao conectar com o banco de dados.');
+      }
+    }
+
+    // ══════════════════════════════════════════════
+    // RECUPERAR SENHA
+    // ══════════════════════════════════════════════
+    let resetEmail = '';
+
+    async function doEnviarCodigo() {
+      resetEmail = document.getElementById('reset-email').value.trim();
+      if (!resetEmail) return showError('reset-error', 'Informe seu email.');
+      try {
+        const res = await fetch(`${API}/esqueci-senha`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: resetEmail })
+        });
+        const data = await res.json();
+        if (!res.ok) return showError('reset-error', data.error || 'Email não encontrado.');
+        document.getElementById('reset-step1').classList.remove('active');
+        document.getElementById('reset-step2').classList.add('active');
+        showSuccess('reset-success', 'Código enviado para ' + resetEmail);
+      } catch { showError('reset-error', 'Erro ao enviar código.'); }
+    }
+
+    function moveCode(input, idx) {
+      input.value = input.value.replace(/\D/g, '');
+      const digits = document.querySelectorAll('.code-digit');
+      if (input.value && idx < 5) digits[idx + 1].focus();
+    }
+
+    async function doVerificarCodigo() {
+      const digits = document.querySelectorAll('.code-digit');
+      const codigo = [...digits].map(d => d.value).join('');
+      if (codigo.length < 6) return showError('reset-error', 'Digite o código completo.');
+      document.getElementById('reset-step2').classList.remove('active');
+      document.getElementById('reset-step3').classList.add('active');
+      document.getElementById('reset-error').classList.remove('show');
+      window._resetCodigo = codigo;
+    }
+
+    async function doResetarSenha() {
+      const nova = document.getElementById('reset-nova').value;
+      const confirma = document.getElementById('reset-confirma').value;
+      if (nova !== confirma) return showError('reset-error', 'As senhas não coincidem.');
+      if (nova.length < 6) return showError('reset-error', 'Senha deve ter pelo menos 6 caracteres.');
+      try {
+        const res = await fetch(`${API}/resetar-senha`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: resetEmail, codigo: window._resetCodigo, nova_senha: nova })
+        });
+        const data = await res.json();
+        if (!res.ok) return showError('reset-error', data.error || 'Erro ao resetar.');
+        showSuccess('reset-success', 'Senha redefinida com sucesso!');
+        setTimeout(() => showPage('page-login'), 2000);
+      } catch { showError('reset-error', 'Erro ao conectar.'); }
+    }
+
+    // Ouvintes das chaves do teclado (Enter Key)
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('login-senha').addEventListener('keydown', e => { if (e.key === 'Enter') fazerLogin(e); });
+      document.getElementById('admin-senha').addEventListener('keydown', e => { if (e.key === 'Enter') doLoginAdmin(e); });
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+      if (window.innerWidth <= 900) {
+        showPage('page-home');
+      } else {
+        showPage('page-login');
+      }
+
+    });
+
+  </script>
+</body>
+
+</html>
